@@ -8,24 +8,20 @@
 <style>
 :root{
   --red:#660000;   /* Leuchtfarbe – hier ändern */
-  --text:#808080;
+  --text:#000;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--text);background:#fff;font-size:20px;line-height:1.25}
-header{padding:28px 24px 10px;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
-h1{margin:0;font-weight:400;font-size:20px}
-.sub{margin:2px 0 14px;font-size:20px}
-input[type=search]{padding:0;border:0;font:inherit;color:var(--text);width:260px;max-width:100%;outline:none;background:transparent;text-align:right;
-  -webkit-appearance:none;appearance:none;border-radius:0}
-input[type=search]::placeholder{color:var(--text);opacity:1}
-input[type=search]:focus{color:var(--red)}
-input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--text);background:#fff;font-size:14px;line-height:1.25}
+header{padding:28px 24px 10px}
+h1{margin:0 0 14px;font-weight:400;font-size:20px}
+input[type=search]{padding:6px 0;border:0;border-bottom:1px solid #000;font:inherit;width:260px;max-width:100%;outline:none;background:transparent;border-radius:0;-webkit-appearance:none}
+input[type=search]:focus{border-bottom-color:var(--red)}
 #filters{padding:6px 24px 4px;display:flex;flex-wrap:wrap;gap:2px 2px}
-#count{padding:4px 24px 14px;font-size:20px}
+#count{padding:4px 24px 14px;font-size:14px}
 .wrap{padding:0 24px 60px;overflow-x:auto}
 table{width:100%;border-collapse:collapse}
 thead th{text-align:left;font-weight:400;padding:8px 12px 8px 0;cursor:pointer;user-select:none;vertical-align:bottom;font-size:0}
-thead th::before{content:"↓";display:block;font-size:20px;line-height:1}
+thead th::before{content:"↓";display:block;font-size:14px;line-height:1}
 thead th:hover{color:var(--red)}
 tbody td{padding:10px 12px 10px 0;vertical-align:top}
 tr.row{cursor:pointer}
@@ -33,22 +29,17 @@ tr.row:hover td,
 tr.row.active td{color:var(--red)}
 th.year,td.year{width:90px}
 th.title,td.title{width:36%}
-tr.detail td{padding:0 12px 26px 0;color:var(--text)}
+tr.detail td{padding:4px 12px 26px 0;color:var(--text)}
 tr.detail .inner{max-width:900px}
 tr.detail a{color:var(--red);word-break:break-all}
+.label{font-size:14px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
 .empty{font-style:italic}
 
-/* Tags – ursprüngliche Farben */
+/* Tags: Sprachen blau, alle anderen grün */
 .tag{display:inline-block;padding:1px 10px;margin:2px 4px 2px 0;border-radius:999px;font-size:14px;
-  background:#eee;color:#555;border:1px solid transparent}
-.tag[data-t="englisch"]{background:#fbd9c0;color:#a8531c}
-.tag[data-t="deutsch"]{background:#eeeeee;color:#555}
-.tag[data-t="fachliteratur"]{background:#fdf0a0;color:#8a6d00}
-.tag[data-t="biografie & werkvorstellung"]{background:#6b3a10;color:#fff}
-.tag[data-t="bildband"]{background:#e5d6f6;color:#6b4a9a}
-.tag[data-t="artikel & paper"]{background:#cdecc9;color:#2f7a35}
-.tag[data-t="belletristik & lyrik"]{background:#fcd3d3;color:#b02a2a}
-.tag[data-t="magazin"]{background:#cfe3fb;color:#1f5fb0}
+  background:#cdecc9;color:#2f7a35;border:1px solid transparent}
+.tag[data-t="deutsch"],
+.tag[data-t="englisch"]{background:#cfe3fb;color:#1f5fb0}
 
 /* Filterleiste */
 .tag.f{cursor:pointer}
@@ -58,10 +49,7 @@ tr.detail a{color:var(--red);word-break:break-all}
 </head>
 <body>
 <header>
-  <div>
-    <h1>Feministische Architekturbibliothek</h1>
-    <div class="sub">by punching PatriARCHy</div>
-  </div>
+  <h1>Feministische Architekturbibliothek</h1>
   <input type="search" id="q" placeholder="Suchen …">
 </header>
 <div id="filters"></div>
@@ -85,6 +73,24 @@ let rows = [], sortKey = 'titel', sortDir = 1, activeTags = new Set(), open = ne
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,'<br>');
 const tagHtml = (t, extra='') => `<span class="tag${extra}" data-t="${esc(t.toLowerCase())}" data-tag="${esc(t)}">${esc(t)}</span>`;
+
+const LANGS = ['deutsch','englisch'];
+const sortTags = arr => [...arr].sort((a,b) => {
+  const la = LANGS.includes(a.toLowerCase()), lb = LANGS.includes(b.toLowerCase());
+  return la - lb || (la ? LANGS.indexOf(a.toLowerCase()) - LANGS.indexOf(b.toLowerCase()) : 0);
+});
+
+/* Suchfeld links bündig mit dem Pfeil der letzten Spalte */
+function alignSearch(){
+  const q = document.getElementById('q');
+  const th = document.querySelector('thead th:last-child');
+  const hdrLeft = q.parentElement.getBoundingClientRect().left + 24;
+  let offset = th.getBoundingClientRect().left - hdrLeft;
+  const maxOffset = window.innerWidth - 48 - 120;
+  offset = Math.max(0, Math.min(offset, maxOffset));
+  q.style.marginLeft = offset + 'px';
+}
+window.addEventListener('resize', alignSearch);
 
 function normalize(json){
   return json.map((r,i) => {
@@ -112,7 +118,7 @@ fetch(DATA_FILE).then(r => { if(!r.ok) throw 0; return r.arrayBuffer(); })
   .catch(() => document.getElementById('count').textContent = 'data.xlsx konnte nicht geladen werden.');
 
 function buildFilters(){
-  const all = [...new Set(rows.flatMap(r => r.tags))].sort((a,b)=>a.localeCompare(b,'de'));
+  const all = sortTags([...new Set(rows.flatMap(r => r.tags))].sort((a,b)=>a.localeCompare(b,'de')));
   document.getElementById('filters').innerHTML =
     all.map(t => tagHtml(t, ' f' + (activeTags.has(t) ? ' on' : ''))).join('');
 }
@@ -146,11 +152,13 @@ function render(){
       <td class="year">${esc(r.jahr)}</td>
       <td class="title">${esc(r.titel)}</td>
       <td>${esc(r.autor)}</td>
-      <td>${r.tags.map(t => tagHtml(t)).join('')}</td>
+      <td>${sortTags(r.tags).map(t => tagHtml(t)).join('')}</td>
     </tr>
     ${open.has(r.id) ? `<tr class="detail"><td></td><td colspan="3"><div class="inner">
+      <div class="label">Hinweise</div>
       ${r.hinweise ? linkify(r.hinweise) : '<span class="empty">Keine Hinweise</span>'}
     </div></td></tr>` : ''}`).join('');
+  alignSearch();
 }
 
 document.getElementById('body').addEventListener('click', e => {
@@ -160,6 +168,8 @@ document.getElementById('body').addEventListener('click', e => {
   open.has(id) ? open.delete(id) : open.add(id);
   render();
 });
+
+alignSearch();
 </script>
 </body>
 </html>
