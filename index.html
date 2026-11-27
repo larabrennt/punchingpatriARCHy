@@ -12,10 +12,14 @@
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--text);background:#fff;font-size:20px;line-height:1.25}
-header{padding:28px 24px 10px}
-h1{margin:0 0 14px;font-weight:400;font-size:20px}
-input[type=search]{padding:6px 0;border:0;border-bottom:1px solid #000;font:inherit;min-width:260px;outline:none;background:transparent}
-input[type=search]:focus{border-bottom-color:var(--red)}
+header{padding:28px 24px 10px;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+h1{margin:0;font-weight:400;font-size:20px}
+.sub{margin:2px 0 14px;font-size:20px}
+input[type=search]{padding:0;border:0;font:inherit;color:var(--text);width:260px;max-width:100%;outline:none;background:transparent;text-align:right;
+  -webkit-appearance:none;appearance:none;border-radius:0}
+input[type=search]::placeholder{color:var(--text);opacity:1}
+input[type=search]:focus{color:var(--red)}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 #filters{padding:6px 24px 4px;display:flex;flex-wrap:wrap;gap:2px 2px}
 #count{padding:4px 24px 14px;font-size:20px}
 .wrap{padding:0 24px 60px;overflow-x:auto}
@@ -29,10 +33,9 @@ tr.row:hover td,
 tr.row.active td{color:var(--red)}
 th.year,td.year{width:90px}
 th.title,td.title{width:36%}
-tr.detail td{padding:4px 12px 26px 0;color:var(--text)}
+tr.detail td{padding:0 12px 26px 0;color:var(--text)}
 tr.detail .inner{max-width:900px}
 tr.detail a{color:var(--red);word-break:break-all}
-.label{font-size:20px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
 .empty{font-style:italic}
 
 /* Tags – ursprüngliche Farben */
@@ -55,7 +58,10 @@ tr.detail a{color:var(--red);word-break:break-all}
 </head>
 <body>
 <header>
-  <h1>Feministische Architekturbibliothek</h1>
+  <div>
+    <h1>Feministische Architekturbibliothek</h1>
+    <div class="sub">by punching PatriARCHy</div>
+  </div>
   <input type="search" id="q" placeholder="Suchen …">
 </header>
 <div id="filters"></div>
@@ -143,7 +149,6 @@ function render(){
       <td>${r.tags.map(t => tagHtml(t)).join('')}</td>
     </tr>
     ${open.has(r.id) ? `<tr class="detail"><td></td><td colspan="3"><div class="inner">
-      <div class="label">Hinweise</div>
       ${r.hinweise ? linkify(r.hinweise) : '<span class="empty">Keine Hinweise</span>'}
     </div></td></tr>` : ''}`).join('');
 }
