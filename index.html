@@ -20,15 +20,15 @@ input[type=search]:focus{border-bottom-color:var(--red)}
 #count{padding:4px 24px 14px;font-size:14px}
 .wrap{padding:0 24px 60px;overflow-x:auto}
 table{width:100%;border-collapse:collapse}
-thead th{text-align:left;font-weight:400;padding:8px 12px 8px 0;cursor:pointer;user-select:none;vertical-align:bottom;font-size:16px}
+thead th{text-align:left;font-weight:400;padding:8px 12px 8px 0;cursor:pointer;user-select:none;vertical-align:bottom;font-size:0}
 thead th::before{content:"↓";display:block;font-size:14px;line-height:1}
 thead th:hover{color:var(--red)}
 tbody td{padding:10px 12px 10px 0;vertical-align:top}
 tr.row{cursor:pointer}
 tr.row:hover td,
 tr.row.active td{color:var(--red)}
-td.year{width:130px}
-td.title{width:34%}
+th.year,td.year{width:90px}
+th.title,td.title{width:36%}
 tr.detail td{padding:4px 12px 26px 0;color:var(--text)}
 tr.detail .inner{max-width:900px}
 tr.detail a{color:var(--red);word-break:break-all}
@@ -63,10 +63,10 @@ tr.detail a{color:var(--red);word-break:break-all}
 <div class="wrap">
 <table>
   <thead><tr>
-    <th data-k="titel">Titel</th>
-    <th data-k="autor">Autor*innen / Herausgeber*innen</th>
-    <th data-k="tags">Tags</th>
-    <th data-k="jahr">Erscheinungsjahr</th>
+    <th class="year"  data-k="jahr"  title="Erscheinungsjahr" aria-label="Erscheinungsjahr"></th>
+    <th class="title" data-k="titel" title="Titel" aria-label="Titel"></th>
+    <th data-k="autor" title="Autor*innen / Herausgeber*innen" aria-label="Autor*innen / Herausgeber*innen"></th>
+    <th data-k="tags"  title="Tags" aria-label="Tags"></th>
   </tr></thead>
   <tbody id="body"></tbody>
 </table>
@@ -137,12 +137,12 @@ function render(){
   document.getElementById('count').textContent = `${list.length} von ${rows.length} Einträgen`;
   document.getElementById('body').innerHTML = list.map(r => `
     <tr class="row${open.has(r.id)?' active':''}" data-id="${r.id}">
+      <td class="year">${esc(r.jahr)}</td>
       <td class="title">${esc(r.titel)}</td>
       <td>${esc(r.autor)}</td>
       <td>${r.tags.map(t => tagHtml(t)).join('')}</td>
-      <td class="year">${esc(r.jahr)}</td>
     </tr>
-    ${open.has(r.id) ? `<tr class="detail"><td colspan="4"><div class="inner">
+    ${open.has(r.id) ? `<tr class="detail"><td></td><td colspan="3"><div class="inner">
       <div class="label">Hinweise</div>
       ${r.hinweise ? linkify(r.hinweise) : '<span class="empty">Keine Hinweise</span>'}
     </div></td></tr>` : ''}`).join('');
