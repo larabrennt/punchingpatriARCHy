@@ -8,32 +8,29 @@
 <style>
 :root{
   --red:#660000;   /* Leuchtfarbe – hier ändern */
-  --text:#000;
+  --text:#777;     /* Grundtextfarbe – hier ändern */
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--text);background:#fff;font-size:14px;line-height:1.25}
 header{padding:28px 24px 10px}
-h1{margin:0 0 14px;font-weight:400;font-size:20px}
-input[type=search]{padding:6px 0;border:0;border-bottom:1px solid #000;font:inherit;width:260px;max-width:100%;outline:none;background:transparent;border-radius:0;-webkit-appearance:none}
-input[type=search]:focus{border-bottom-color:var(--red)}
+h1{margin:0;font-weight:400;font-size:20px}
+.sub{margin:2px 0 14px;font-size:14px}
+input[type=search]{padding:6px 0;border:0;width:260px;max-width:100%;outline:none;background:transparent;border-radius:0;-webkit-appearance:none;font:inherit;color:var(--red)}
+input[type=search]::placeholder{color:var(--text);opacity:1}
 #filters{padding:6px 24px 4px;display:flex;flex-wrap:wrap;gap:2px 2px}
 #count{padding:4px 24px 14px;font-size:14px}
 .wrap{padding:0 24px 60px;overflow-x:auto}
-table{width:100%;border-collapse:collapse}
+table{width:100%;min-width:900px;border-collapse:collapse;table-layout:fixed}
 thead th{text-align:left;font-weight:400;padding:8px 12px 8px 0;cursor:pointer;user-select:none;vertical-align:bottom;font-size:0}
 thead th::before{content:"↓";display:block;font-size:14px;line-height:1}
 thead th:hover{color:var(--red)}
-tbody td{padding:10px 12px 10px 0;vertical-align:top}
+tbody td{padding:10px 12px 10px 0;vertical-align:top;overflow-wrap:anywhere}
 tr.row{cursor:pointer}
 tr.row:hover td,
 tr.row.active td{color:var(--red)}
-th.year,td.year{width:90px}
-th.title,td.title{width:36%}
-tr.detail td{padding:4px 12px 26px 0;color:var(--text)}
+tr.detail td{padding:4px 12px 26px 0}
 tr.detail .inner{max-width:900px}
 tr.detail a{color:var(--red);word-break:break-all}
-.label{font-size:14px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
-.empty{font-style:italic}
 
 /* Tags: Sprachen blau, alle anderen grün */
 .tag{display:inline-block;padding:1px 10px;margin:2px 4px 2px 0;border-radius:999px;font-size:14px;
@@ -50,15 +47,22 @@ tr.detail a{color:var(--red);word-break:break-all}
 <body>
 <header>
   <h1>Feministische Architekturbibliothek</h1>
+  <div class="sub">by Punching PatriARCHy</div>
   <input type="search" id="q" placeholder="Suchen …">
 </header>
 <div id="filters"></div>
 <div id="count"></div>
 <div class="wrap">
 <table>
+  <colgroup>
+    <col style="width:90px">
+    <col style="width:36%">
+    <col style="width:30%">
+    <col>
+  </colgroup>
   <thead><tr>
-    <th class="year"  data-k="jahr"  title="Erscheinungsjahr" aria-label="Erscheinungsjahr"></th>
-    <th class="title" data-k="titel" title="Titel" aria-label="Titel"></th>
+    <th data-k="jahr"  title="Erscheinungsjahr" aria-label="Erscheinungsjahr"></th>
+    <th data-k="titel" title="Titel" aria-label="Titel"></th>
     <th data-k="autor" title="Autor*innen / Herausgeber*innen" aria-label="Autor*innen / Herausgeber*innen"></th>
     <th data-k="tags"  title="Tags" aria-label="Tags"></th>
   </tr></thead>
@@ -149,14 +153,13 @@ function render(){
   document.getElementById('count').textContent = `${list.length} von ${rows.length} Einträgen`;
   document.getElementById('body').innerHTML = list.map(r => `
     <tr class="row${open.has(r.id)?' active':''}" data-id="${r.id}">
-      <td class="year">${esc(r.jahr)}</td>
-      <td class="title">${esc(r.titel)}</td>
+      <td>${esc(r.jahr)}</td>
+      <td>${esc(r.titel)}</td>
       <td>${esc(r.autor)}</td>
       <td>${sortTags(r.tags).map(t => tagHtml(t)).join('')}</td>
     </tr>
     ${open.has(r.id) ? `<tr class="detail"><td></td><td colspan="3"><div class="inner">
-      <div class="label">Hinweise</div>
-      ${r.hinweise ? linkify(r.hinweise) : '<span class="empty">Keine Hinweise</span>'}
+      ${r.hinweise ? linkify(r.hinweise) : '–'}
     </div></td></tr>` : ''}`).join('');
   alignSearch();
 }
