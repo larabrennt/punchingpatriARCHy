@@ -4,47 +4,40 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Feministischer Index</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{
-  --wine:#6e0000;       /* Kopfzeile */
-  --wine-dark:#520000;
-  --title:#b00000;      /* Titel-Links */
-  --line:#e6dcdc;
-  --hint-bg:#fbf4f4;
-  --text:#3a2a2a;
+  --red:#ff1a1a;   /* Leuchtfarbe – hier ändern */
+  --text:#000;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:'Poppins',sans-serif;color:var(--text);background:#fff}
-header{padding:28px 24px 12px}
-h1{margin:0 0 6px;font-weight:600;color:var(--wine)}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
-input[type=search]{padding:8px 12px;border:1px solid var(--line);border-radius:6px;font:inherit;min-width:260px}
-.upload{padding:8px 14px;background:var(--wine);color:#fff;border-radius:6px;cursor:pointer;font-size:14px}
-.upload:hover{background:var(--wine-dark)}
-.upload input{display:none}
-#filters{padding:0 24px 10px;display:flex;flex-wrap:wrap;gap:6px}
-#count{padding:0 24px 8px;font-size:13px;color:#8a7070}
-.wrap{overflow-x:auto;padding:0 24px 40px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-thead th{background:var(--wine);color:#fff;text-align:left;padding:10px 14px;font-weight:500;
-  cursor:pointer;user-select:none;position:sticky;top:0;border-right:1px solid rgba(255,255,255,.12)}
-thead th:hover{background:var(--wine-dark)}
-tbody tr.row{cursor:pointer;border-bottom:1px solid var(--line)}
-tbody tr.row:hover{background:var(--hint-bg)}
-tbody td{padding:10px 14px;vertical-align:middle}
-td.title{color:var(--title);text-decoration:underline;text-underline-offset:2px;width:30%}
-td.year{width:110px}
-tr.detail td{background:var(--hint-bg);padding:14px 22px;border-bottom:1px solid var(--line);
-  border-left:4px solid var(--wine)}
-tr.detail .label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#8a5a5a;margin-bottom:4px}
-tr.detail a{color:var(--title);word-break:break-all}
-.empty{color:#a89a9a;font-style:italic}
-.tag{display:inline-block;padding:1px 10px;margin:2px 4px 2px 0;border-radius:999px;font-size:13px;
-  background:#eee;color:#555;cursor:pointer;border:1px solid transparent}
-.tag.active{border-color:var(--wine)}
-/* Tag-Farben (an Screenshot angelehnt) – weitere einfach ergänzen */
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--text);background:#fff;font-size:20px;line-height:1.25}
+header{padding:28px 24px 10px}
+h1{margin:0 0 14px;font-weight:400;font-size:20px}
+input[type=search]{padding:6px 0;border:0;border-bottom:1px solid #000;font:inherit;min-width:260px;outline:none;background:transparent}
+input[type=search]:focus{border-bottom-color:var(--red)}
+#filters{padding:6px 24px 4px;display:flex;flex-wrap:wrap;gap:2px 2px}
+#count{padding:4px 24px 14px;font-size:14px}
+.wrap{padding:0 24px 60px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;font-weight:400;padding:8px 12px 8px 0;cursor:pointer;user-select:none;vertical-align:bottom;font-size:16px}
+thead th::before{content:"↓";display:block;font-size:22px;line-height:1}
+thead th:hover{color:var(--red)}
+tbody td{padding:10px 12px 10px 0;vertical-align:top}
+tr.row{cursor:pointer}
+tr.row:hover td,
+tr.row.active td{color:var(--red)}
+td.year{width:130px}
+td.title{width:34%}
+tr.detail td{padding:4px 12px 26px 0;color:var(--text)}
+tr.detail .inner{max-width:900px}
+tr.detail a{color:var(--red);word-break:break-all}
+.label{font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.empty{font-style:italic}
+
+/* Tags – ursprüngliche Farben */
+.tag{display:inline-block;padding:1px 10px;margin:2px 4px 2px 0;border-radius:999px;font-size:14px;
+  background:#eee;color:#555;border:1px solid transparent}
 .tag[data-t="englisch"]{background:#fbd9c0;color:#a8531c}
 .tag[data-t="deutsch"]{background:#eeeeee;color:#555}
 .tag[data-t="fachliteratur"]{background:#fdf0a0;color:#8a6d00}
@@ -53,17 +46,17 @@ tr.detail a{color:var(--title);word-break:break-all}
 .tag[data-t="artikel & paper"]{background:#cdecc9;color:#2f7a35}
 .tag[data-t="belletristik & lyrik"]{background:#fcd3d3;color:#b02a2a}
 .tag[data-t="magazin"]{background:#cfe3fb;color:#1f5fb0}
+
+/* Filterleiste */
+.tag.f{cursor:pointer}
+.tag.f:hover{border-color:var(--red)}
+.tag.f.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
 </style>
 </head>
 <body>
 <header>
   <h1>Feministischer Index</h1>
-  <div class="tools">
-    <input type="search" id="q" placeholder="Suchen …">
-    <label class="upload">Excel hochladen (.xlsx)
-      <input type="file" id="file" accept=".xlsx,.xls,.csv">
-    </label>
-  </div>
+  <input type="search" id="q" placeholder="Suchen …">
 </header>
 <div id="filters"></div>
 <div id="count"></div>
@@ -84,97 +77,75 @@ const DATA_FILE = 'data.xlsx';
 let rows = [], sortKey = 'titel', sortDir = 1, activeTags = new Set(), open = new Set();
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
-                           .replace(/\n/g, '<br>');
+const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,'<br>');
+const tagHtml = (t, extra='') => `<span class="tag${extra}" data-t="${esc(t.toLowerCase())}" data-tag="${esc(t)}">${esc(t)}</span>`;
 
 function normalize(json){
-  return json.map((r, i) => {
+  return json.map((r,i) => {
     const get = (...names) => {
-      for (const k of Object.keys(r)) {
-        if (names.includes(k.trim().toLowerCase())) return r[k] ?? '';
-      }
+      for (const k of Object.keys(r)) if (names.includes(k.trim().toLowerCase())) return r[k] ?? '';
       return '';
     };
-    const tags = String(get('tags')).split(/[,;]/).map(t => t.trim()).filter(Boolean);
     return {
-      id: i,
-      titel: String(get('titel')).trim(),
-      autor: String(get('autor*innen / herausgeber*innen','autor*innen','autor')).trim(),
-      tags,
-      jahr: get('erscheinungsjahr','jahr'),
-      hinweise: String(get('hinweise')).trim()
+      id:i,
+      titel:String(get('titel')).trim(),
+      autor:String(get('autor*innen / herausgeber*innen','autor*innen','autor')).trim(),
+      tags:String(get('tags')).split(/[,;]/).map(t=>t.trim()).filter(Boolean),
+      jahr:get('erscheinungsjahr','jahr'),
+      hinweise:String(get('hinweise')).trim()
     };
   }).filter(r => r.titel);
 }
 
-function loadWorkbook(buf){
-  const wb = XLSX.read(buf, {type:'array'});
-  const ws = wb.Sheets[wb.SheetNames[0]];
-  rows = normalize(XLSX.utils.sheet_to_json(ws, {defval:''}));
-  activeTags.clear(); open.clear();
-  buildFilters(); render();
-}
-
 fetch(DATA_FILE).then(r => { if(!r.ok) throw 0; return r.arrayBuffer(); })
-  .then(loadWorkbook)
-  .catch(() => { document.getElementById('count').textContent =
-     'Keine data.xlsx gefunden – bitte oben eine Excel-Datei hochladen.'; });
-
-document.getElementById('file').addEventListener('change', e => {
-  const f = e.target.files[0]; if(!f) return;
-  const rd = new FileReader();
-  rd.onload = ev => loadWorkbook(new Uint8Array(ev.target.result));
-  rd.readAsArrayBuffer(f);
-});
-
-function tagEl(t, clickable){
-  const a = activeTags.has(t) ? ' active' : '';
-  return `<span class="tag${clickable?a:''}" data-t="${esc(t.toLowerCase())}" data-tag="${esc(t)}">${esc(t)}</span>`;
-}
+  .then(buf => {
+    const wb = XLSX.read(new Uint8Array(buf), {type:'array'});
+    rows = normalize(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval:''}));
+    buildFilters(); render();
+  })
+  .catch(() => document.getElementById('count').textContent = 'data.xlsx konnte nicht geladen werden.');
 
 function buildFilters(){
   const all = [...new Set(rows.flatMap(r => r.tags))].sort((a,b)=>a.localeCompare(b,'de'));
-  const box = document.getElementById('filters');
-  box.innerHTML = all.map(t => tagEl(t,true)).join('');
+  document.getElementById('filters').innerHTML =
+    all.map(t => tagHtml(t, ' f' + (activeTags.has(t) ? ' on' : ''))).join('');
 }
-
 document.getElementById('filters').addEventListener('click', e => {
   const t = e.target.dataset.tag; if(!t) return;
   activeTags.has(t) ? activeTags.delete(t) : activeTags.add(t);
   buildFilters(); render();
 });
-
 document.getElementById('q').addEventListener('input', render);
 document.querySelectorAll('thead th').forEach(th => th.addEventListener('click', () => {
   const k = th.dataset.k;
-  sortDir = (sortKey === k) ? -sortDir : 1; sortKey = k; render();
+  sortDir = (sortKey===k) ? -sortDir : 1; sortKey = k; render();
 }));
 
 function render(){
   const q = document.getElementById('q').value.toLowerCase();
-  let list = rows.filter(r =>
-    (!q || [r.titel, r.autor, r.tags.join(' '), r.jahr, r.hinweise].join(' ').toLowerCase().includes(q)) &&
+  const list = rows.filter(r =>
+    (!q || [r.titel,r.autor,r.tags.join(' '),r.jahr,r.hinweise].join(' ').toLowerCase().includes(q)) &&
     [...activeTags].every(t => r.tags.includes(t)));
 
   list.sort((a,b) => {
-    let x = sortKey==='tags' ? a.tags.join() : a[sortKey];
-    let y = sortKey==='tags' ? b.tags.join() : b[sortKey];
+    const x = sortKey==='tags' ? a.tags.join() : a[sortKey];
+    const y = sortKey==='tags' ? b.tags.join() : b[sortKey];
     if (sortKey==='jahr') return ((+x||0)-(+y||0))*sortDir;
-    return String(x).localeCompare(String(y),'de') * sortDir;
+    return String(x).localeCompare(String(y),'de')*sortDir;
   });
 
   document.getElementById('count').textContent = `${list.length} von ${rows.length} Einträgen`;
   document.getElementById('body').innerHTML = list.map(r => `
-    <tr class="row" data-id="${r.id}">
+    <tr class="row${open.has(r.id)?' active':''}" data-id="${r.id}">
       <td class="title">${esc(r.titel)}</td>
       <td>${esc(r.autor)}</td>
-      <td>${r.tags.map(t => tagEl(t,false)).join('')}</td>
+      <td>${r.tags.map(t => tagHtml(t)).join('')}</td>
       <td class="year">${esc(r.jahr)}</td>
     </tr>
-    ${open.has(r.id) ? `<tr class="detail"><td colspan="4">
+    ${open.has(r.id) ? `<tr class="detail"><td colspan="4"><div class="inner">
       <div class="label">Hinweise</div>
       ${r.hinweise ? linkify(r.hinweise) : '<span class="empty">Keine Hinweise</span>'}
-    </td></tr>` : ''}`).join('');
+    </div></td></tr>` : ''}`).join('');
 }
 
 document.getElementById('body').addEventListener('click', e => {
